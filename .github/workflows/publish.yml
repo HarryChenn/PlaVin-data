@@ -1,0 +1,42 @@
+# 把 cd.json 里写的那一期 CD 资料放到 https://harrychenn.github.io/PlaVin-data/ ，PlaVin 网站从那里读。
+# 换新的一期：把 cd.json 里的日期和校验和改掉，推到 main 就会重新发布。
+# 首次使用：仓库 Settings → Pages → Source 选 “GitHub Actions”，没选的话 deploy 会失败，选好以后在 Actions 里重跑一次。
+name: 发布 CD 资料
+on:
+  push:
+    branches: [main]
+    paths: [cd.json, index.html, .github/workflows/publish.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: 取包、核对、解开
+        run: |
+          mkdir site
+          branch=$(jq -r .branch cd.json)
+          jq -r '.packs[] | [.sha256, .into, (.files | join(" "))] | @tsv' cd.json | while IFS=$'\t' read -r sum into files; do
+            for f in $files; do curl -fsSL --retry 4 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$branch/cd/$f"; done > pack.tar
+            echo "$sum  pack.tar" | sha256sum -c -
+            mkdir -p "site/$into" && tar -xf pack.tar -C "site/$into" && rm pack.tar
+          done
+          cp index.html site/
+          size=$(du -sb site | cut -f1); echo "一共 $((size / 1000000)) MB，$(find site -type f | wc -l) 个文件"
+          # GitHub Pages 一个网站最多 1 GB
+          test "$size" -lt 1060000000
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

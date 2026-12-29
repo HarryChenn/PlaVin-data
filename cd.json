@@ -1,0 +1,29 @@
+{
+  "date": "20261201",
+  "branch": "discogs-20261201",
+  "packs": [
+    {
+      "sha256": "335a5319f68d78cd36aa44c735740106626994f52b8362088d19198d4bc182ba",
+      "into": ".",
+      "files": [
+        "index-20261201.tar.00",
+        "index-20261201.tar.01",
+        "index-20261201.tar.02"
+      ]
+    },
+    {
+      "sha256": "ce180bfcccb7235f4d48a7720e6ea611ca95b608fa4482dbbcc0424491c38c29",
+      "into": ".",
+      "files": [
+        "albums-20261201.tar.00",
+        "albums-20261201.tar.01",
+        "albums-20261201.tar.02",
+        "albums-20261201.tar.03",
+        "albums-20261201.tar.04",
+        "albums-20261201.tar.05",
+        "albums-20261201.tar.06",
+        "albums-20261201.tar.07"
+      ]
+    }
+  ]
+}
